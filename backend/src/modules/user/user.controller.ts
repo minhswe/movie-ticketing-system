@@ -1,9 +1,3 @@
-import { Controller, Post } from "@nestjs/common";
+import { Controller, Post, Body, ValidationPipe, HttpStatus, HttpCode } from "@nestjs/common";
+import { CreateUserDto } from "./dto/create-user.dto";
 
-@Controller('users')
-export class UserController {
-    @Post('register')
-    registerUser() {
-        // Registration logic
-    }
-}

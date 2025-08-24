@@ -10,37 +10,34 @@ datasource db {
 }
 
 model drink_booking {
-  booking_id      Int          @id(map: "pk_drinkbooking") @default(autoincrement())
-  username        String       @db.VarChar(255)
-  drink_id        String       @db.VarChar(100)
+  booking_id      Int    @id(map: "pk_drinkbooking") @default(autoincrement())
+  user_id         String
+  drink_id        String @db.VarChar(100)
   show_booking_id String
-  drink           drink        @relation(fields: [drink_id], references: [drink_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_drink_booking_drink")
-  show_booking    show_booking @relation(fields: [show_booking_id], references: [booking_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_drink_booking_show_booking")
-  user            user         @relation(fields: [username], references: [username], onDelete: NoAction, onUpdate: NoAction, map: "fk_drink_booking_user")
+  drink           drink  @relation(fields: [drink_id], references: [drink_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_drink_booking_drink")
+  user            user   @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_drink_booking_user")
 
   @@schema("bookings")
 }
 
 model food_booking {
-  booking_id      Int          @id(map: "pk_foodbooking") @default(autoincrement())
-  username        String       @db.VarChar(255)
-  food_id         String       @db.VarChar(100)
+  booking_id      Int    @id(map: "pk_foodbooking") @default(autoincrement())
+  user_id         String
+  food_id         String @db.VarChar(100)
   show_booking_id String
-  food            food         @relation(fields: [food_id], references: [food_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_food_booking_food")
-  show_booking    show_booking @relation(fields: [show_booking_id], references: [booking_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_food_booking_show_booking")
-  user            user         @relation(fields: [username], references: [username], onDelete: NoAction, onUpdate: NoAction, map: "fk_food_booking_user")
+  food            food   @relation(fields: [food_id], references: [food_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_food_booking_food")
+  user            user   @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_food_booking_user")
 
   @@schema("bookings")
 }
 
 model seat_booking {
-  booking_id      Int          @id(map: "pk_seatbooking") @default(autoincrement())
-  username        String       @db.VarChar(255)
+  booking_id      Int    @id(map: "pk_seatbooking") @default(autoincrement())
+  user_id         String
   seat_id         Int
   show_booking_id String
-  seat            seat         @relation(fields: [seat_id], references: [seat_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_seat_booking_seat")
-  show_booking    show_booking @relation(fields: [show_booking_id], references: [booking_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_seat_booking_show_booking")
-  user            user         @relation(fields: [username], references: [username], onDelete: NoAction, onUpdate: NoAction, map: "fk_seat_booking_user")
+  seat            seat   @relation(fields: [seat_id], references: [seat_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_seat_booking_seat")
+  user            user   @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_seat_booking_user")
 
   @@schema("bookings")
 }
@@ -60,16 +57,13 @@ model show {
 }
 
 model show_booking {
-  booking_id     String          @id(map: "pk_showbooking")
+  booking_id     String @id(map: "pk_showbooking")
   total_price    Float
-  number_of_seat Int             @db.SmallInt
-  username       String          @db.VarChar(255)
+  number_of_seat Int    @db.SmallInt
+  user_id        String
   show_id        Int
-  drink_booking  drink_booking[]
-  food_booking   food_booking[]
-  seat_booking   seat_booking[]
-  show           show            @relation(fields: [show_id], references: [show_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_show_booking_show")
-  user           user            @relation(fields: [username], references: [username], onDelete: NoAction, onUpdate: NoAction, map: "fk_show_booking_user")
+  show           show   @relation(fields: [show_id], references: [show_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_show_booking_show")
+  user           user   @relation(fields: [user_id], references: [user_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_show_booking_user")
 
   @@schema("bookings")
 }
@@ -197,15 +191,16 @@ model movie_status {
 }
 
 model user {
-  username      String          @id(map: "pk_user") @db.VarChar(255)
+  user_id       String          @id(map: "pk_user")
+  username      String          @unique @db.VarChar(255)
   user_password String
   email         String          @unique @db.VarChar(200)
-  type_id       String?         @db.VarChar(20)
+  type_id       String          @db.VarChar(20)
   drink_booking drink_booking[]
   food_booking  food_booking[]
   seat_booking  seat_booking[]
   show_booking  show_booking[]
-  user_type     user_type?      @relation(fields: [type_id], references: [type_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_user_user_type")
+  user_type     user_type       @relation(fields: [type_id], references: [type_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_user_user_type")
 
   @@schema("users")
 }
