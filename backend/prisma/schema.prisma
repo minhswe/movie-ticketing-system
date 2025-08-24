@@ -1,0 +1,219 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["bookings", "cinemas", "food_drinks", "movies", "users"]
+}
+
+model drink_booking {
+  booking_id      Int          @id(map: "pk_drinkbooking") @default(autoincrement())
+  username        String       @db.VarChar(255)
+  drink_id        String       @db.VarChar(100)
+  show_booking_id String
+  drink           drink        @relation(fields: [drink_id], references: [drink_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_drink_booking_drink")
+  show_booking    show_booking @relation(fields: [show_booking_id], references: [booking_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_drink_booking_show_booking")
+  user            user         @relation(fields: [username], references: [username], onDelete: NoAction, onUpdate: NoAction, map: "fk_drink_booking_user")
+
+  @@schema("bookings")
+}
+
+model food_booking {
+  booking_id      Int          @id(map: "pk_foodbooking") @default(autoincrement())
+  username        String       @db.VarChar(255)
+  food_id         String       @db.VarChar(100)
+  show_booking_id String
+  food            food         @relation(fields: [food_id], references: [food_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_food_booking_food")
+  show_booking    show_booking @relation(fields: [show_booking_id], references: [booking_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_food_booking_show_booking")
+  user            user         @relation(fields: [username], references: [username], onDelete: NoAction, onUpdate: NoAction, map: "fk_food_booking_user")
+
+  @@schema("bookings")
+}
+
+model seat_booking {
+  booking_id      Int          @id(map: "pk_seatbooking") @default(autoincrement())
+  username        String       @db.VarChar(255)
+  seat_id         Int
+  show_booking_id String
+  seat            seat         @relation(fields: [seat_id], references: [seat_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_seat_booking_seat")
+  show_booking    show_booking @relation(fields: [show_booking_id], references: [booking_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_seat_booking_show_booking")
+  user            user         @relation(fields: [username], references: [username], onDelete: NoAction, onUpdate: NoAction, map: "fk_seat_booking_user")
+
+  @@schema("bookings")
+}
+
+model show {
+  show_id      Int            @id(map: "pk_shows") @default(autoincrement())
+  show_date    DateTime       @db.Date
+  show_time    DateTime       @db.Time(6)
+  price        Float
+  hall_id      String         @db.VarChar(20)
+  movie_id     Int
+  hall         hall           @relation(fields: [hall_id], references: [hall_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_show_hall")
+  movie        movie          @relation(fields: [movie_id], references: [movie_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_show_movie")
+  show_booking show_booking[]
+
+  @@schema("bookings")
+}
+
+model show_booking {
+  booking_id     String          @id(map: "pk_showbooking")
+  total_price    Float
+  number_of_seat Int             @db.SmallInt
+  username       String          @db.VarChar(255)
+  show_id        Int
+  drink_booking  drink_booking[]
+  food_booking   food_booking[]
+  seat_booking   seat_booking[]
+  show           show            @relation(fields: [show_id], references: [show_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_show_booking_show")
+  user           user            @relation(fields: [username], references: [username], onDelete: NoAction, onUpdate: NoAction, map: "fk_show_booking_user")
+
+  @@schema("bookings")
+}
+
+model cinema {
+  cinema_id      String @id(map: "pk_cinema") @db.VarChar(20)
+  number_of_hall Int    @db.SmallInt
+  street_id      String @db.VarChar(20)
+  street         street @relation(fields: [street_id], references: [street_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_cinema_street")
+  hall           hall[]
+
+  @@schema("cinemas")
+}
+
+model district {
+  district_id   String   @id(map: "pk_district") @db.VarChar(20)
+  district_name String   @db.VarChar(100)
+  street        street[]
+
+  @@schema("cinemas")
+}
+
+model hall {
+  hall_id        String @id(map: "pk_hall") @db.VarChar(20)
+  number_of_seat Int    @db.SmallInt
+  cinema_id      String @db.VarChar(20)
+  show           show[]
+  cinema         cinema @relation(fields: [cinema_id], references: [cinema_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_hall_cinema")
+  seat           seat[]
+
+  @@schema("cinemas")
+}
+
+model seat {
+  seat_id      Int            @id(map: "pk_seat") @default(autoincrement())
+  seat_row     String         @db.Char(1)
+  seat_col     Int            @db.SmallInt
+  seat_name    String?        @default(dbgenerated("((seat_row)::text || (seat_col)::text)"))
+  hall_id      String         @db.VarChar(20)
+  seat_type_id Int
+  seat_booking seat_booking[]
+  hall         hall           @relation(fields: [hall_id], references: [hall_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_seat_hall")
+  seat_type    seat_type      @relation(fields: [seat_type_id], references: [seat_type_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_seat_seat_type")
+
+  @@schema("cinemas")
+}
+
+model seat_type {
+  seat_type_id Int    @id(map: "pk_seat_type") @default(autoincrement())
+  type_name    String @db.VarChar(100)
+  price        Float
+  seat         seat[]
+
+  @@schema("cinemas")
+}
+
+model street {
+  street_id   String   @id(map: "pk_street") @db.VarChar(20)
+  street_name String   @db.VarChar(200)
+  district_id String   @db.VarChar(20)
+  cinema      cinema[]
+  district    district @relation(fields: [district_id], references: [district_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_street_district")
+
+  @@schema("cinemas")
+}
+
+model drink {
+  drink_id      String          @id(map: "pk_drink") @db.VarChar(100)
+  drink_name    String?
+  price         Float?
+  drink_booking drink_booking[]
+
+  @@schema("food_drinks")
+}
+
+model food {
+  food_id      String         @id(map: "pk_food") @db.VarChar(100)
+  food_name    String?
+  price        Float?
+  food_booking food_booking[]
+
+  @@schema("food_drinks")
+}
+
+model genre {
+  genre_id    String        @id(map: "pk_genre") @db.VarChar(100)
+  genre_name  String        @unique @db.VarChar(100)
+  movie_genre movie_genre[]
+
+  @@schema("movies")
+}
+
+model movie {
+  movie_id     Int           @id(map: "pk_movie") @default(autoincrement())
+  title        String        @db.VarChar(255)
+  description  String
+  running_time DateTime      @db.Time(6)
+  poster       String        @db.VarChar(255)
+  release_date DateTime?     @db.Date
+  trailer_link String        @db.VarChar(255)
+  status_id    String        @db.VarChar(10)
+  show         show[]
+  movie_status movie_status  @relation(fields: [status_id], references: [status_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_movie_status_movie")
+  movie_genre  movie_genre[]
+
+  @@schema("movies")
+}
+
+model movie_genre {
+  movie_genre_id Int    @id(map: "pk_movie_genre") @default(autoincrement())
+  movie_id       Int
+  genre_id       String @db.VarChar(100)
+  genre          genre  @relation(fields: [genre_id], references: [genre_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_movie_genre_genre")
+  movie          movie  @relation(fields: [movie_id], references: [movie_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_movie_genre_movie")
+
+  @@schema("movies")
+}
+
+model movie_status {
+  status_id   String  @id(map: "pk_movie_status") @db.VarChar(10)
+  status_name String  @unique @db.VarChar(20)
+  movie       movie[]
+
+  @@schema("movies")
+}
+
+model user {
+  username      String          @id(map: "pk_user") @db.VarChar(255)
+  user_password String
+  email         String          @unique @db.VarChar(200)
+  type_id       String?         @db.VarChar(20)
+  drink_booking drink_booking[]
+  food_booking  food_booking[]
+  seat_booking  seat_booking[]
+  show_booking  show_booking[]
+  user_type     user_type?      @relation(fields: [type_id], references: [type_id], onDelete: NoAction, onUpdate: NoAction, map: "fk_user_user_type")
+
+  @@schema("users")
+}
+
+model user_type {
+  type_id   String @id(map: "pk_user_type") @db.VarChar(20)
+  user_role String @unique @db.VarChar(20)
+  user      user[]
+
+  @@schema("users")
+}
