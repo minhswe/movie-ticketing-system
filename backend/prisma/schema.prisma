@@ -1,6 +1,5 @@
 generator client {
   provider = "prisma-client-js"
-  output   = "../generated/prisma"
 }
 
 datasource db {
@@ -191,7 +190,7 @@ model movie_status {
 }
 
 model user {
-  user_id       String          @id(map: "pk_user")
+  user_id       String          @id(map: "pk_user_id")
   username      String          @unique @db.VarChar(255)
   user_password String
   email         String          @unique @db.VarChar(200)
